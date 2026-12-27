@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture maths · Kanakku</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ed;color:#143e37;margin:0;font:16px/1.5 Arial,"Noto Sans Tamil",sans-serif}
+main{max-width:860px;margin:auto;padding:20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:inherit;font-weight:bold}header a{font-size:21px;text-decoration:none}button,select{font:inherit;font-weight:bold;border:1px solid #cbd9d3;border-radius:12px;padding:10px 14px;color:inherit;background:white;cursor:pointer}
+button:hover{border-color:#17564d}button:focus-visible,select:focus-visible{outline:3px solid #df7b33}
+nav{margin:24px 0 14px}nav button{flex:1;min-width:100px;padding:11px 6px;font-size:14px;align-self:stretch}
+[aria-pressed=true],#next{background:#144b40;color:white}article{border-radius:24px;background:white;padding:clamp(15px,4vw,34px);box-shadow:0 4px 24px #143e3709}
+small{font-weight:bold;letter-spacing:1px;color:#436e61}h1{font-size:clamp(21px,4vw,32px);line-height:1.4;margin:8px 0 18px}
+#scene{border-radius:20px;background:#fbf5e4;text-align:center;padding:12px 0}svg{display:block;width:100%;max-width:570px;margin:auto}
+#formula{font-size:clamp(24px,5vw,34px);font-weight:bold;font-variant-numeric:tabular-nums}
+#controls{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 0}#controls button{min-width:46px;font-size:21px;background:#ffda86;padding:6px}
+button:disabled{opacity:.4;cursor:default}#choices{display:flex;gap:10px;margin:16px 0}#choices button{flex:1;font-size:22px;padding:12px 4px}
+#choices button.good{background:#d2f1df;color:#104638;border-color:#309065;opacity:1}#choices button.bad{background:#ffebdc;color:#862f18;opacity:1}
+#feedback{font-weight:bold}#steps{border-left:4px solid #dfa238;padding:2px 12px;margin:15px 0;background:#fffaf0}#steps p{margin:9px 0}
+footer{margin:20px 0;font-size:13px}#count{font-weight:bold}#next{margin-left:auto}
+@media(max-width:540px){main{padding:12px}nav{gap:5px}nav button{font-size:12px;min-width:75px}#choices button{font-size:19px}header a{font-size:18px}select{padding:8px}}
+</style>
+<main>
+<header><a href="index.html">← Kanakku</a><select id="lang" aria-label="Language"><option>English</option><option>Bahasa Melayu</option><option>தமிழ்</option></select></header>
+<nav id="tabs"></nav>
+<article>
+<small id="ref"></small><h1 id="question"></h1>
+<div id="scene"><div id="picture"></div><div id="formula"></div></div>
+<div id="controls"><button id="minus">−</button><span id="count"></span><button id="plus">+</button></div>
+<div id="choices"></div>
+<div id="feedback" role="status"></div>
+<div id="steps" hidden></div>
+<div class="row"><button id="hint"></button><button id="next"></button></div>
+</article>
+<footer><a href="https://asiemodel.net/wp-content/uploads/2022/08/DSKP-KSSR-SEMAKAN-2017-MATEMATIK-TAHUN-4.pdf#page=52">KSSR · DSKP Matematik Tahun 4 · 2.1 ↗</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const languages=[
+ ['Mixed numbers','Addition','Fruit groups','Year 4 · Fractions','How many whole pizzas and extra slices?','How much pizza is there altogether?','How many mangoes are in the highlighted groups?','slices','groups','Show steps','Hide steps','Next example','Correct!','Try again. Look at the equal parts.','One whole','Whole pizzas','Extra slices','Cut both pizzas into equal-sized pieces.','Add the shaded pieces.','Mangoes in each group','Mangoes in the highlighted groups','of','Remove one','Add one'],
+ ['Nombor bercampur','Tambah','Kumpulan buah','Tahun 4 · Pecahan','Berapa piza penuh dan berapa keping baki?','Berapakah jumlah piza semuanya?','Berapakah bilangan mangga dalam kumpulan yang diserlahkan?','keping','kumpulan','Tunjuk langkah','Tutup langkah','Contoh seterusnya','Betul!','Cuba lagi. Lihat bahagian yang sama besar.','Satu piza penuh','Piza penuh','Baki kepingan','Bahagikan kedua-dua piza kepada kepingan yang sama besar.','Tambah bahagian berwarna.','Mangga dalam setiap kumpulan','Mangga dalam kumpulan yang diserlahkan','daripada','Kurangkan satu','Tambah satu'],
+ ['கலப்பு எண்கள்','கூட்டல்','பழக் குழுக்கள்','ஆண்டு 4 · பின்னங்கள்','எத்தனை முழு பீட்சாக்கள்? எத்தனை துண்டுகள் மீதம்?','மொத்தம் எவ்வளவு பீட்சா உள்ளது?','நிறமிட்ட குழுக்களில் எத்தனை மாம்பழங்கள் உள்ளன?','துண்டுகள்','குழுக்கள்','வழிமுறை காண்க','மறைக்க','அடுத்த எடுத்துக்காட்டு','சரி!','மீண்டும் முயற்சி செய். சம பாகங்களைப் பார்.','ஒரு முழு பீட்சா','முழு பீட்சாக்கள்','மீதமுள்ள துண்டுகள்','இரு பீட்சாக்களையும் ஒரே அளவுள்ள துண்டுகளாகப் பிரி.','நிறமிட்ட பாகங்களைக் கூட்டு.','ஒவ்வொரு குழுவிலும் உள்ள மாம்பழங்கள்','நிறமிட்ட குழுக்களில் உள்ள மாம்பழங்கள்','×','ஒன்றைக் குறை','ஒன்றைச் சேர்']
+];
+const sets=[
+ [[4,5],[3,5],[6,8],[8,11],[5,9]],
+ [[2,4,1],[3,6,1],[4,8,3],[2,6,2],[3,9,2]],
+ [[4,3,3],[3,5,2],[5,4,2],[6,3,5],[4,6,1]]
+];
+let topic=0,index=0,n=5,help=false,solved=false;
+function gcd(a,b){return b?gcd(b,a%b):a}
+function fraction(a,b){
+ const g=gcd(a,b),r=a%b;
+ return r===0?String(a/b):(a>=b?Math.floor(a/b)+' ':'')+r/g+'/'+b/g;
+}
+function pizza(cx,d,k,split=d){
+ let out='<g transform="translate('+cx+' 105)"><circle r="87" fill="#efe2c4"/>';
+ for(let i=0;i<split;i++){
+  const angle=360/split, t=angle*Math.PI/180;
+  const filled=i<k*split/d;
+  out+='<g transform="rotate('+angle*i+')"><path d="M0 0 L0 -82 A82 82 0 0 1 '+82*Math.sin(t)+' '+(-82*Math.cos(t))+' Z" fill="'+(filled?'#ffd36b':'#fffdf5')+'" stroke="#ab7948" stroke-width="1.6"/>';
+  if(filled)out+='<g transform="rotate('+angle/2+')"><path d="M-6 -75 Q0 -77 6 -75" stroke="#d98935" stroke-width="6" stroke-linecap="round"/><circle cy="-54" r="10" fill="#ce4937"/><ellipse cy="-32" rx="4" ry="8" transform="rotate(10)" fill="#397848"/></g>';
+  out+='</g>';
+ }
+ return out+'</g>';
+}
+function fruit(d,size,k){
+ let out='',w=466/d;
+ for(let i=0;i<d;i++){
+  out+='<g transform="translate('+(7+i*w)+' 8)"><rect x="3" width="'+(w-6)+'" height="196" rx="16" fill="'+(i<k?'#cfeadb':'#fffdf6')+'" stroke="'+(i<k?'#14654d':'#b09e7a')+'" stroke-width="2" '+(i<k?'':'stroke-dasharray="5 5"')+'/>';
+  for(let j=0;j<size;j++)out+='<g transform="translate('+w/2+' '+(98+(j-(size-1)/2)*Math.min(46,184/size))+') scale('+(size>4?.74:1)+')"><path d="M1 -12 C16 -13 17 5 2 14 C-12 21 -21 9 -12 0 Q-7 -12 1 -12" fill="#ffbb39" stroke="#bd6d22" stroke-width="1.4"/><path d="M0 -11 Q-2 -22 -16 -16 Q-9 -8 0 -11" fill="#347e50"/><ellipse rx="3" ry="5" cx="5" cy="-3" fill="#ffe495"/></g>';
+  out+='</g>';
+ }
+ return out;
+}
+function reset(){n=sets[topic][index].at(-1);help=solved=false;draw()}
+function draw(){
+ const l=$('lang').selectedIndex,t=languages[l],[d,b]=sets[topic][index];
+ document.documentElement.lang=['en','ms','ta'][l];
+ $('tabs').replaceChildren();
+ for(let j=0;j<3;j++){
+  const btn=document.createElement('button');btn.textContent=t[j];btn.setAttribute('aria-pressed',String(j===topic));
+  btn.onclick=()=>{topic=j;index=0;reset()};$('tabs').append(btn);
+ }
+ $('ref').textContent=t[3]+'  ·  2.1.'+[1,2,5][topic]+'  ·  '+(index+1)+'/5';
+ $('question').textContent=t[4+topic];
+ let art,expr,result,steps,options,min,max;
+ if(topic===0){
+  min=d;max=2*d;art=pizza(120,d,d)+pizza(360,d,n-d);
+  expr=n+'/'+d;result=fraction(n,d);
+  steps=[t[14]+' = '+d+'/'+d,t[15]+' = '+Math.floor(n/d)+' · '+t[16]+' = '+n%d,expr+' = '+result];
+  options=[result,fraction(n-1,d),fraction(n+1,d)];
+ }else if(topic===1){
+  min=1;max=b-1;
+  art=pizza(120,d,1,help?b:d)+pizza(360,b,n)+'<text x="240" y="116" font-size="34" text-anchor="middle" fill="#16483c">+</text>';
+  const a=b/d;
+  expr='1/'+d+' + '+n+'/'+b;result=fraction(a+n,b);
+  steps=[t[17]+' 1/'+d+' = '+a+'/'+b,t[18]+' '+a+'/'+b+' + '+n+'/'+b+' = '+(a+n)+'/'+b,...(result===(a+n)+'/'+b?[]:[(a+n)+'/'+b+' = '+result])];
+  options=[result,fraction(a+n-1,b),fraction(a+n+1,b)];
+ }else{
+  min=1;max=d-1;art=fruit(d,b,n);expr=n+'/'+d+' '+t[21]+' '+d*b;result=String(n*b);
+  steps=[t[19]+' = '+(d*b)+' ÷ '+d+' = '+b,t[20]+' = '+n+' × '+b+' = '+result];
+  options=[result,String(n*b+1),String(n*b-1)];
+ }
+ $('picture').innerHTML='<svg aria-hidden="true" viewBox="0 0 480 214">'+art+'</svg>';
+ $('formula').textContent=expr+' = '+(solved?result:'?');
+ $('minus').disabled=n===min;$('plus').disabled=n===max;
+ $('minus').setAttribute('aria-label',t[22]);$('plus').setAttribute('aria-label',t[23]);
+ $('count').textContent=(topic===1?n+'/'+b:n)+' '+(l===0&&n===1?(topic===2?'group':'slice'):t[topic===2?8:7]);
+ $('hint').textContent=t[help?10:9];$('next').textContent=t[11];
+ $('feedback').textContent=solved?t[12]:'';
+ $('steps').hidden=!help;
+ $('steps').innerHTML=steps.map((v,i)=>'<p><b>'+(i+1)+'.</b> '+v+'</p>').join('');
+ $('choices').replaceChildren();
+ const offset=(index+n+topic)%3;
+ for(let j=0;j<3;j++){
+  const btn=document.createElement('button'),v=options[(j+offset)%3];
+  btn.textContent=v;btn.disabled=solved;if(solved&&v===result)btn.className='good';
+  btn.onclick=()=>{if(v===result){solved=help=true;draw()}else{btn.className='bad';btn.disabled=true;$('feedback').textContent=t[13]}};
+  $('choices').append(btn);
+ }
+}
+$('minus').onclick=()=>{n--;solved=false;draw()};
+$('plus').onclick=()=>{n++;solved=false;draw()};
+$('next').onclick=()=>{index=(index+1)%5;reset()};
+$('hint').onclick=()=>{help=!help;draw()};
+$('lang').onchange=draw;
+const preset=new URLSearchParams(location.search);
+topic=['mixed','add','groups'].indexOf(preset.get('topic'));if(topic<0)topic=0;
+$('lang').selectedIndex=Math.max(0,['en','ms','ta'].indexOf(preset.get('lang')));
+reset();
+</script>
+</html>

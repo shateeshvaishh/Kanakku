@@ -4,6 +4,12 @@ Create printable arithmetic practice in Tamil, English or Bahasa Melayu. Teacher
 
 [Open Kanakku in your browser](https://shateeshvaishh.github.io/Kanakku/) · [Report a problem or suggest a translation](https://github.com/shateeshvaishh/Kanakku/issues/new)
 
+## Year 4 picture maths
+
+Explore [mixed numbers](https://shateeshvaishh.github.io/Kanakku/fractions.html?topic=mixed), [fraction addition](https://shateeshvaishh.github.io/Kanakku/fractions.html?topic=add) and [fractions of a set](https://shateeshvaishh.github.io/Kanakku/fractions.html?topic=groups). Choose Tamil, Malay or English. Change the picture with + or − and choose one of three answers. In the addition lesson, use **Show steps** to see the first pizza cut into matching pieces.
+
+These introductory activities address parts of KSSR Year 4 Mathematics standards 2.1.1, 2.1.2 and 2.1.5. For offline use save fractions.html beside index.html. Run `node tests/fractions.cjs` to verify choices and solutions.
+
 ## Practise on a phone
 
 Choose **Practise now** to answer one question at a time. A wrong answer gets one retry before the solution appears. The score counts first attempts. Choose **Worksheet** to return to the matching printable exercise.
