@@ -50,3 +50,24 @@ for(let op=0;op<5;op++)for(let level=0;level<3;level++)for(const count of [8,12,
  assert.deepEqual(fields.preview.pages,saved);
 }
 console.log('All 60 worksheet and answer key pairs reopened correctly. Invalid codes preserved the current worksheet.');
+{
+const fs=require('fs'),assert=require('assert/strict');
+const src=[...fs.readFileSync(__dirname+'/../index.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
+for(let lang=0;lang<3;lang++){
+const elements={count:{value:12},school:{value:''}};
+const document={body:{classList:{add(){},remove(){}}},getElementById(id){return elements[id]??={selectedIndex:0,replaceChildren(){},append(){},focus(){},select(){},setAttribute(){}}},createElement(){return {querySelector(){return {}}}}};
+const window={scrollTo(){},addEventListener(){}},location={hash:'#practice=K1-000-ABC123-'+lang};
+const items=Function('document','window','location',src+';return items')(document,window,location);
+const send=v=>{elements.answer.value=String(v);elements.round.onsubmit({preventDefault(){}})};
+assert.equal(items.length,8);
+for(let i=0;i<8;i++){
+ send('abc');assert(!elements.round.hidden);
+ if(i<2){send(0);assert(!elements.round.hidden)}
+ send(i===0?0:items[i][3]);assert(elements.round.hidden);
+ elements.next.onclick();
+}
+assert.equal(elements.topic.textContent,'6 / 8');
+elements.next.onclick();assert(!elements.round.hidden);
+console.log(lang,items[0],'first-attempt scoring, retry, replay passed');
+}
+}
