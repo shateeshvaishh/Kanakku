@@ -4,6 +4,14 @@ Create printable arithmetic practice in Tamil, English or Bahasa Melayu. Teacher
 
 [Open Kanakku in your browser](https://shateeshvaishh.github.io/Kanakku/) · [Report a problem or suggest a translation](https://github.com/shateeshvaishh/Kanakku/issues/new)
 
+## Practise on a phone
+
+Choose **Practise now** to answer one question at a time. A wrong answer gets one retry before the solution appears. The score counts first attempts. Choose **Worksheet** to return to the matching printable exercise.
+
+Use **Copy practice link** to share a set. The link contains only the worksheet code and language. Answers and scores stay on the device and disappear when you leave or restart the exercise. No account is needed.
+
+Try eight questions in [Tamil](https://shateeshvaishh.github.io/Kanakku/#practice=K1-000-ABC123-0), [English](https://shateeshvaishh.github.io/Kanakku/#practice=K1-000-ABC123-1) or [Bahasa Melayu](https://shateeshvaishh.github.io/Kanakku/#practice=K1-000-ABC123-2).
+
 ## Try a shared worksheet
 
 Choose **Reopen a worksheet**, type `K1-011-ABC123` and press **Load worksheet**. This gives 12 mixed questions. Change the language to print the same questions for another class. To mark them later, enter the code printed at the top of the page and select **Answer key only**.

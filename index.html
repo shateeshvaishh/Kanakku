@@ -43,6 +43,9 @@ footer span:first-child{overflow-wrap:anywhere;max-width:58%}footer{gap:8px}
 <main>
 <aside>
 <h2>Build a worksheet</h2>
+<button id="practice">Practise now</button>
+<button id="share">Copy practice link</button>
+<input id="shareLink" readonly hidden aria-label="Practice link">
 <label>Worksheet language<select id="lang"><option>Tamil</option><option>English</option><option>Bahasa Melayu</option></select></label>
 <label>Topic<select id="op"><option>Mixed practice</option><option>Addition</option><option>Subtraction</option><option>Multiplication</option><option>Division</option></select></label>
 <label>Difficulty<select id="level"><option>Easy · 20 / tables 1–5</option><option selected>Medium · 100 / tables 1–10</option><option>Hard · 1,000 / tables 1–12</option></select></label>
@@ -129,6 +132,7 @@ function generate(){
  loadSheet('K1-'+el('op').selectedIndex+el('level').selectedIndex+sizes.indexOf(+el('count').value)+'-'+salt);
 }
 function render(){
+ el('shareLink').hidden=true;
  const language=el('lang').selectedIndex, w=words[language], mode=el('mode').selectedIndex;
  const preview=el('preview');
  preview.lang=['ta','en','ms'][language];
@@ -153,5 +157,130 @@ el('openSheet').onclick=()=>loadSheet(el('restore').value);
 el('restore').onkeydown=e=>{if(e.key==='Enter')el('openSheet').onclick()};
 el('print').onclick=()=>window.print();
 generate();
+</script>
+<section id="play" hidden>
+<article>
+<small><span id="pid"></span><span id="progress"></span></small>
+<progress id="bar" value="0"></progress>
+<h1 id="topic"></h1>
+<form id="round">
+<label id="sum" for="answer"></label>
+<input id="answer" inputmode="numeric" autocomplete="off" maxlength="4" required>
+<button id="verify"></button>
+</form>
+<p id="response" role="status"></p>
+<button id="next" hidden></button>
+<button id="exit"></button>
+</article>
+</section>
+<style>
+#play{margin:auto;max-width:550px;padding:12px}
+#play article{text-align:center}
+#bar{width:100%;accent-color:#247260;margin-top:20px}
+#sum{font:bold clamp(26px,6vw,40px) Arial}
+#answer{width:8ch;font-size:26px;text-align:center;border:2px solid #77968b;margin:18px auto;display:block}
+#verify,#next,#practice{background:#ffcf70}
+#exit{background:#edf1ed}
+#response{font-weight:bold;line-height:1.65}
+#play button{min-height:50px}
+#shareLink{font-size:14px}
+body.playing main{display:none}
+</style>
+<script>
+const prompts=[
+ ['வினா','சரிபார்','சரியான விடை!','மீண்டும் முயற்சி செய்','அடுத்த வினா','முடிவு','மீண்டும் பயிற்சி செய்','பயிற்சித் தாள்','எண்ணை உள்ளிடு','முதல் முயற்சியில் சரியானவை'],
+ ['Question','Check answer','Correct!','Try again','Next question','Finish','Practise again','Worksheet','Enter a whole number','Correct on the first try'],
+ ['Soalan','Semak jawapan','Betul!','Cuba lagi','Soalan seterusnya','Selesai','Cuba semula','Lembaran kerja','Masukkan nombor bulat','Betul pada percubaan pertama']
+];
+let pos,misses,points,labels;
+function ask(){
+ const [a,s,b]=items[pos];
+ misses=0;
+ el('progress').textContent=labels[0]+' '+(pos+1)+' / '+items.length;
+ el('bar').value=pos;
+ el('sum').textContent=a+' '+s+' '+b+' = ?';
+ el('response').textContent='';
+ el('round').hidden=false;
+ el('next').hidden=true;
+ el('answer').value='';
+ el('answer').focus();
+}
+function startPractice(){
+ pos=points=0;
+ const lang=el('lang').selectedIndex;
+ labels=prompts[lang];
+ document.body.classList.add('playing');
+ el('play').hidden=false;
+ el('play').lang=['ta','en','ms'][lang];
+ el('pid').textContent=code;
+ el('bar').max=items.length;
+ el('bar').setAttribute('aria-label',labels[0]);
+ el('topic').textContent=words[lang][el('op').selectedIndex];
+ el('verify').textContent=labels[1];
+ el('exit').textContent=labels[7];
+ ask();
+ window.scrollTo(0,0);
+}
+el('round').onsubmit=e=>{
+ e.preventDefault();
+ if(el('round').hidden)return;
+ const field=el('answer'), value=field.value.trim();
+ const [a,s,b,result]=items[pos];
+ if(!/^[0-9]+$/.test(value)){
+  el('response').textContent=labels[8];
+  field.select();
+  return;
+ }
+ const ok=Number(value)===result;
+ if(!ok && ++misses===1){
+  el('response').textContent=labels[3];
+  field.select();
+  return;
+ }
+ if(ok && !misses)points++;
+ el('response').textContent=(ok?labels[2]+' ':'')+a+' '+s+' '+b+' = '+result;
+ el('round').hidden=true;
+ el('bar').value=pos+1;
+ el('next').hidden=false;
+ el('next').textContent=labels[pos+1===items.length?5:4];
+ el('next').focus();
+};
+el('next').onclick=()=>{
+ if(pos===items.length)return startPractice();
+ if(++pos<items.length)return ask();
+ el('progress').textContent=items.length+' / '+items.length;
+ el('topic').textContent=points+' / '+items.length;
+ el('response').textContent=labels[9];
+ el('next').textContent=labels[6];
+};
+el('exit').onclick=()=>{
+ el('play').hidden=true;
+ document.body.classList.remove('playing');
+ if(location.hash.startsWith('#practice='))location.hash='';
+ el('practice').focus();
+};
+el('practice').onclick=startPractice;
+el('share').onclick=async()=>{
+ const url='https://shateeshvaishh.github.io/Kanakku/#practice='+code+'-'+el('lang').selectedIndex;
+ try{
+  await navigator.clipboard.writeText(url);
+  el('status').textContent='Practice link copied for '+code+'.';
+ }catch{
+  el('shareLink').hidden=false;
+  el('shareLink').value=url;
+  el('shareLink').select();
+  el('status').textContent='Copy the selected practice link.';
+ }
+};
+function openPractice(){
+ const m=/^#practice=(K1-[0-4][0-2][0-3]-[A-Z0-9]{6})-([012])$/.exec(location.hash);
+ if(!m)return;
+ el('lang').selectedIndex=+m[2];
+ el('mode').selectedIndex=0;
+ loadSheet(m[1]);
+ startPractice();
+}
+window.addEventListener('hashchange',openPractice);
+openPractice();
 </script>
 </html>
