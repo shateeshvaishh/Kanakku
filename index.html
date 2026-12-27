@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanakku · Maths worksheet maker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf1ed;color:#163e38;font:16px Arial,"Noto Sans Tamil",sans-serif}
+header,main{max-width:1110px;margin:auto;padding:24px;display:flex;gap:28px;align-items:flex-start}
+header{align-items:center;font-size:26px;font-weight:bold;letter-spacing:-1px;gap:12px}
+header i{background:#ffce69;color:#193b33;border-radius:12px;padding:8px;font: bold 22px monospace}
+header span{margin-left:auto;letter-spacing:1.2px;font: bold 11px Arial}
+main{padding-top:4px}
+aside{width:284px;background:#153f38;color:white;padding:25px;border-radius:20px;flex:none}
+h2{margin:0;font-size:21px}
+label{display:block;margin-top:21px;font-size:14px}
+select,input,button{font:inherit;border:0;border-radius:9px;padding:12px;width:100%;margin-top:7px;color:#163e38;background:white}
+button{cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(.94)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f38441}
+#print{background:#ffcf70;margin-top:22px}
+#mix{background:#306256;color:white}
+aside p{font-size:13px;line-height:1.55;color:#d1e7df;margin-bottom:0}
+section{flex:1;min-width:0}
+article{background:white;border-radius:14px;padding:6%;box-shadow:0 5px 20px #163e3810;margin-bottom:22px}
+small,footer{display:flex;justify-content:space-between;align-items:center;font-weight:bold;letter-spacing:1px;font-size:12px}
+h1{font-size:clamp(20px,3vw,30px);margin:24px 0 12px;overflow-wrap:anywhere}
+.meta{display:flex;gap:6%;margin:22px 0 28px;font-size:14px}
+.meta div{flex:1;display:flex;align-items:end;gap:8px}
+.meta div:after{content:"";border-bottom:1px solid #8a9996;flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:5%}
+.q{display:flex;align-items:center;gap:6%;height:74px;border-top:1px solid #dce4df;font-size:clamp(16px,2vw,22px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.q span{font-size:12px;color:#577871}
+.q b{min-width:22%;border-bottom:1px solid #76948c;text-align:center;height:1.4em}
+footer{margin-top:26px;border-top:2px solid;padding-top:14px}
+footer span:first-child{overflow-wrap:anywhere;max-width:58%}footer{gap:8px}
+@media screen and (max-width:840px){main{flex-direction:column}aside,section{width:100%}main,header{padding:14px}aside{padding:18px}label{margin-top:14px}}
+@media screen and (max-width:540px){.grid{grid-template-columns:1fr}.q{height:55px;font-size:20px}header span{font-size:9px}.meta{font-size:12px}}
+@page{size:A4;margin:14mm}
+@media print{body{background:white;color:black}header,aside{display:none}main,section,article{display:block;padding:0;margin:0;box-shadow:none}article+article{break-before:page}.q{height:20mm;font-size:16pt}h1{font-size:19pt}.meta{margin:6mm 0}.q span{color:#333}}
+</style>
+<header><i>＋÷</i> Kanakku <span>WORKSHEET MAKER</span></header>
+<main>
+<aside>
+<h2>Build a worksheet</h2>
+<label>Worksheet language<select id="lang"><option>Tamil</option><option>English</option><option>Bahasa Melayu</option></select></label>
+<label>Topic<select id="op"><option>Mixed practice</option><option>Addition</option><option>Subtraction</option><option>Multiplication</option><option>Division</option></select></label>
+<label>Difficulty<select id="level"><option>Easy · 20 / tables 1–5</option><option selected>Medium · 100 / tables 1–10</option><option>Hard · 1,000 / tables 1–12</option></select></label>
+<label>Questions<select id="count"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></label>
+<label>Class or school (optional)<input id="school" maxlength="32" placeholder="e.g. Year 4"></label>
+<label>Print options<select id="mode"><option>Worksheet only</option><option>Worksheet + answer key</option><option>Answer key only</option></select></label>
+<button id="mix">↻ &nbsp; New questions</button>
+<button id="print">Print / Save PDF</button>
+<p>Choose A4 and turn off browser headers and footers. The answer key prints on its own page.</p>
+</aside>
+<section aria-label="Print preview" id="preview"></section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const words=[
+ ['கணிதப் பயிற்சி','கூட்டல்','கழித்தல்','பெருக்கல்','வகுத்தல்','பெயர்','தேதி','விடைகள்','மதிப்பெண்','பயிற்சித் தாள்'],
+ ['Mixed maths','Addition','Subtraction','Multiplication','Division','Name','Date','Answer key','Score','Worksheet'],
+ ['Latihan matematik','Tambah','Tolak','Darab','Bahagi','Nama','Tarikh','Skema jawapan','Markah','Lembaran kerja']
+];
+function shuffle(list){
+ for(let i=list.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [list[i],list[j]]=[list[j],list[i]];
+ }
+ return list;
+}
+function problems(op,level,count){
+ const limit=[20,100,1000][level], table=[5,10,12][level];
+ const questions=[],seen=new Set();
+ for(let i=0;i<count;i++){
+  const k=op||1+i%4;
+  let a,b,answer,key;
+  do{
+   if(k<=2){
+    const total=2+Math.floor(Math.random()*(limit-1));
+    b=1+Math.floor(Math.random()*(total-1));
+    a=k===1?total-b:total;
+    answer=k===1?total:total-b;
+   }else{
+    b=1+Math.floor(Math.random()*table);
+    const factor=1+Math.floor(Math.random()*12);
+    a=k===3?factor:factor*b;
+    answer=k===3?factor*b:factor;
+   }
+   key=[a,k,b].join(',');
+  }while(seen.has(key));
+  seen.add(key);
+  questions.push([a,' +−×÷'[k],b,answer]);
+ }
+ return shuffle(questions);
+}
+let items;
+function generate(){
+ items=problems(el('op').selectedIndex,el('level').selectedIndex,+el('count').value);
+ render();
+}
+function render(){
+ const language=el('lang').selectedIndex, w=words[language], mode=el('mode').selectedIndex;
+ const preview=el('preview');
+ preview.lang=['ta','en','ms'][language];
+ preview.replaceChildren();
+ for(const answers of [false,true]){
+  if((mode===0&&answers)||(mode===2&&!answers))continue;
+  const sheet=document.createElement('article');
+  sheet.innerHTML='<small><span>KANAKKU</span><span>'+w[answers?7:9]+'</span></small>'+
+   '<h1>'+w[el('op').selectedIndex]+'</h1>'+
+   '<div class="meta"><div>'+w[5]+'</div><div>'+w[6]+'</div></div>'+
+   '<div class="grid">'+items.map(([a,s,b,r],i)=>
+    '<div class="q"><span>'+String(i+1).padStart(2,'0')+'</span>'+a+' '+s+' '+b+' = <b>'+(answers?r:'')+'</b></div>').join('')+
+   '</div><footer><span></span><span>'+w[8]+' ____ / '+items.length+'</span></footer>';
+  sheet.querySelector('footer span').textContent=el('school').value;
+  preview.append(sheet);
+ }
+}
+for(const id of ['op','level','count'])el(id).onchange=generate;
+for(const id of ['lang','mode','school'])el(id).oninput=render;
+el('mix').onclick=generate;
+el('print').onclick=()=>window.print();
+generate();
+</script>
+</html>
