@@ -104,7 +104,7 @@ function draw(){
  $('formula').textContent=expr+' = '+(solved?result:'?');
  $('minus').disabled=n===min;$('plus').disabled=n===max;
  $('minus').setAttribute('aria-label',t[22]);$('plus').setAttribute('aria-label',t[23]);
- $('count').textContent=(topic===1?n+'/'+b:n)+' '+(l===0&&n===1?(topic===2?'group':'slice'):t[topic===2?8:7]);
+ $('count').textContent=n+' '+(l===0&&n===1?(topic===2?'group':'slice'):t[topic===2?8:7]);
  $('hint').textContent=t[help?10:9];$('next').textContent=t[11];
  $('feedback').textContent=solved?t[12]:'';
  $('steps').hidden=!help;
