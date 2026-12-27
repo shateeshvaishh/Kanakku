@@ -2,16 +2,24 @@
 
 Create printable arithmetic practice in Tamil, English or Bahasa Melayu. Teachers can prepare the same set of questions in several languages and keep one answer key.
 
+[Open Kanakku in your browser](https://shateeshvaishh.github.io/Kanakku/) · [Report a problem or suggest a translation](https://github.com/shateeshvaishh/Kanakku/issues/new)
+
+## Try a shared worksheet
+
+Choose **Reopen a worksheet**, type `K1-011-ABC123` and press **Load worksheet**. This gives 12 mixed questions. Change the language to print the same questions for another class. To mark them later, enter the code printed at the top of the page and select **Answer key only**.
+
+The code restores the questions and order. Language, class name and print options stay under your control. Anyone with the code can recreate the key, so use this for practice.
+
 ## First worksheet
 
-1. Download and open index.html in a web browser. No installation or internet connection is required. Use a device with a Tamil font such as Noto Sans Tamil.
+1. Open the link above. For offline use, download index.html and open it in a web browser. No installation or internet connection is required. Use a device with a Tamil font such as Noto Sans Tamil.
 2. Select a topic, difficulty and 8, 12, 16 or 20 questions. Mixed practice includes equal numbers of all four operations.
 3. Choose Worksheet + answer key and use Print / Save PDF. Select A4 and disable browser headers and footers. Check the print preview before distributing copies.
-4. Change only the language to reuse the same questions. Changing difficulty, topic or question count, pressing New questions or reloading the page creates a fresh set. Save your answer key first.
+4. Change only the language to reuse the same questions. Changing difficulty, topic or question count, pressing New questions or reloading the page creates a fresh set. Keep the printed code to recover your original exercise.
 
 Addition totals and subtraction starting values are capped at 20, 100 or 1,000. Times tables use 1–5, 1–10 or 1–12 with factors up to 12. Division has whole-number answers. The interface is in English.
 
-The app sends no network requests and stores no pupil information. Keep school and pupil details out of public bug reports.
+The generator works locally and stores no pupil information. The hosted page loads from GitHub Pages. Keep school and pupil details out of public bug reports.
 
 ## Contributing
 

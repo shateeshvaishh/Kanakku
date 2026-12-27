@@ -20,7 +20,7 @@ button:hover{filter:brightness(.94)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f38441}
 #print{background:#ffcf70;margin-top:22px}
 #mix{background:#306256;color:white}
-aside p{font-size:13px;line-height:1.55;color:#d1e7df;margin-bottom:0}
+summary{cursor:pointer;margin-top:20px;font-weight:bold}small{flex-wrap:wrap;gap:8px}aside p{font-size:13px;line-height:1.55;color:#d1e7df;margin-bottom:0}
 section{flex:1;min-width:0}
 article{background:white;border-radius:14px;padding:6%;box-shadow:0 5px 20px #163e3810;margin-bottom:22px}
 small,footer{display:flex;justify-content:space-between;align-items:center;font-weight:bold;letter-spacing:1px;font-size:12px}
@@ -51,6 +51,10 @@ footer span:first-child{overflow-wrap:anywhere;max-width:58%}footer{gap:8px}
 <label>Print options<select id="mode"><option>Worksheet only</option><option>Worksheet + answer key</option><option>Answer key only</option></select></label>
 <button id="mix">↻ &nbsp; New questions</button>
 <button id="print">Print / Save PDF</button>
+<details><summary>Reopen a worksheet</summary>
+<label>Code printed at the top<input id="restore" placeholder="K1-011-ABC123" maxlength="20" spellcheck="false" autocapitalize="characters"></label>
+<button id="openSheet">Load worksheet</button></details>
+<p role="status" id="status"></p>
 <p>Choose A4 and turn off browser headers and footers. The answer key prints on its own page.</p>
 </aside>
 <section aria-label="Print preview" id="preview"></section>
@@ -63,14 +67,20 @@ const words=[
  ['Mixed maths','Addition','Subtraction','Multiplication','Division','Name','Date','Answer key','Score','Worksheet'],
  ['Latihan matematik','Tambah','Tolak','Darab','Bahagi','Nama','Tarikh','Skema jawapan','Markah','Lembaran kerja']
 ];
-function shuffle(list){
+function shuffle(list,random){
  for(let i=list.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
+  const j=Math.floor(random()*(i+1));
   [list[i],list[j]]=[list[j],list[i]];
  }
  return list;
 }
-function problems(op,level,count){
+// Version 1 codes depend on this sequence and on the order of the draws.
+function problems(op,level,count,seed){
+ function random(){
+  if(seed===undefined)return Math.random();
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  return seed/4294967296;
+ }
  const limit=[20,100,1000][level], table=[5,10,12][level];
  const questions=[],seen=new Set();
  for(let i=0;i<count;i++){
@@ -78,13 +88,13 @@ function problems(op,level,count){
   let a,b,answer,key;
   do{
    if(k<=2){
-    const total=2+Math.floor(Math.random()*(limit-1));
-    b=1+Math.floor(Math.random()*(total-1));
+    const total=2+Math.floor(random()*(limit-1));
+    b=1+Math.floor(random()*(total-1));
     a=k===1?total-b:total;
     answer=k===1?total:total-b;
    }else{
-    b=1+Math.floor(Math.random()*table);
-    const factor=1+Math.floor(Math.random()*12);
+    b=1+Math.floor(random()*table);
+    const factor=1+Math.floor(random()*12);
     a=k===3?factor:factor*b;
     answer=k===3?factor*b:factor;
    }
@@ -93,12 +103,30 @@ function problems(op,level,count){
   seen.add(key);
   questions.push([a,' +−×÷'[k],b,answer]);
  }
- return shuffle(questions);
+ return shuffle(questions,random);
 }
-let items;
-function generate(){
- items=problems(el('op').selectedIndex,el('level').selectedIndex,+el('count').value);
+let items,code;
+const sizes=[8,12,16,20];
+function loadSheet(raw){
+ const value=raw.trim().toUpperCase();
+ const parts=/^K1-([0-4])([0-2])([0-3])-([A-Z0-9]{6})$/.exec(value);
+ if(!parts){
+  el('status').textContent='Check the code. Example: K1-011-ABC123';
+  return;
+ }
+ const [,op,level,size,seed]=parts;
+ el('op').selectedIndex=+op;
+ el('level').selectedIndex=+level;
+ el('count').value=String(sizes[size]);
+ code=value;
+ items=problems(+op,+level,sizes[size],parseInt(seed,36));
+ el('status').textContent='Worksheet '+code+' ready.';
+ el('restore').value='';
  render();
+}
+function generate(){
+ const salt=Math.floor(Math.random()*36**6).toString(36).padStart(6,'0');
+ loadSheet('K1-'+el('op').selectedIndex+el('level').selectedIndex+sizes.indexOf(+el('count').value)+'-'+salt);
 }
 function render(){
  const language=el('lang').selectedIndex, w=words[language], mode=el('mode').selectedIndex;
@@ -108,7 +136,7 @@ function render(){
  for(const answers of [false,true]){
   if((mode===0&&answers)||(mode===2&&!answers))continue;
   const sheet=document.createElement('article');
-  sheet.innerHTML='<small><span>KANAKKU</span><span>'+w[answers?7:9]+'</span></small>'+
+  sheet.innerHTML='<small><span>KANAKKU · '+code+'</span><span>'+w[answers?7:9]+'</span></small>'+
    '<h1>'+w[el('op').selectedIndex]+'</h1>'+
    '<div class="meta"><div>'+w[5]+'</div><div>'+w[6]+'</div></div>'+
    '<div class="grid">'+items.map(([a,s,b,r],i)=>
@@ -121,6 +149,8 @@ function render(){
 for(const id of ['op','level','count'])el(id).onchange=generate;
 for(const id of ['lang','mode','school'])el(id).oninput=render;
 el('mix').onclick=generate;
+el('openSheet').onclick=()=>loadSheet(el('restore').value);
+el('restore').onkeydown=e=>{if(e.key==='Enter')el('openSheet').onclick()};
 el('print').onclick=()=>window.print();
 generate();
 </script>
