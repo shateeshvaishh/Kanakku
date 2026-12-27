@@ -32,3 +32,21 @@ for(let i=0;i<3;i++)for(let j=0;j<3;j++){
  if(j!==0)assert.equal(pages.at(-1).match(/<b>\d+/g).length,20);
 }
 console.log(total,'calculations and 9 language/output settings passed');
+for(let op=0;op<5;op++)for(let level=0;level<3;level++)for(const count of [8,12,16,20]){
+ fields.op.selectedIndex=op;
+ fields.level.selectedIndex=level;
+ fields.count.value=String(count);
+ fields.mode.selectedIndex=1;
+ generate();
+ const saved=fields.preview.pages.slice();
+ const code=saved[0].match(/K1-\d{3}-[A-Z0-9]{6}/)[0];
+ assert(saved[1].includes(code));
+ generate();
+ fields.restore.value=code.toLowerCase();
+ fields.openSheet.onclick();
+ assert.deepEqual(fields.preview.pages,saved);
+ fields.restore.value='K1-999-ABC123';
+ fields.openSheet.onclick();
+ assert.deepEqual(fields.preview.pages,saved);
+}
+console.log('All 60 worksheet and answer key pairs reopened correctly. Invalid codes preserved the current worksheet.');
